@@ -79,8 +79,8 @@ async def test_alarm_is_reported_and_reset(hass: HomeAssistant, phone) -> None:
     hass.states.async_set(ALARM, "19", {"codes": [19]})
     await hass.async_block_till_done()
     assert len(phone) == 1
-    assert "19" in phone[0].data["message"]
-    assert "further" not in phone[0].data["message"]
+    # Without the integration there is no text; the message is the plain code.
+    assert str(phone[0].data["message"]) == "19"
     assert phone[0].data["data"]["actions"][0]["action"] == ACTION
 
     # A second alarm changes only the attribute.
@@ -143,7 +143,11 @@ async def heater(hass: HomeAssistant):
             "when_switched_off": [{"event": "switched_off"}],
         },
     )
-    return events
+    yield events
+    # Ends the five-minute timer, which the test package reports as left over.
+    await hass.services.async_call(
+        "automation", "turn_off", {"entity_id": "all"}, blocking=True
+    )
 
 
 @pytest.mark.parametrize("speed", ["0.0", "19.9", "unavailable", "unknown"])
