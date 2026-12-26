@@ -1,0 +1,171 @@
+blueprint:
+  name: Nilan - Report and reset alarms
+  description: >-
+    Sends a notification with the alarm text to the selected phones when the Nilan unit reports an
+    alarm, with a button that resets it. When the alarm is gone, the notification is replaced.
+
+
+    The button resets every active alarm, as "reset all" on the unit's panel does. Remove the cause
+    first; an alarm whose cause is still there comes back.
+  domain: automation
+  author: DUC750
+  source_url: https://github.com/DUC750/ha-nilan/blob/main/blueprints/automation/nilan/alarm_notification.yaml
+  homeassistant:
+    min_version: "2026.11.0"
+  input:
+    alarm_sensor:
+      name: Active alarm
+      description: The "Active Alarm" sensor of the Nilan integration (2.1.0 or newer).
+      selector:
+        entity:
+          filter:
+            - integration: nilan
+              domain: sensor
+    reset_select:
+      name: Reset alarm
+      description: The "Reset Alarm" select of the same unit.
+      selector:
+        entity:
+          filter:
+            - integration: nilan
+              domain: select
+    phones:
+      name: Phones
+      description: Devices with the Home Assistant app that get the notification.
+      selector:
+        device:
+          multiple: true
+          filter:
+            - integration: mobile_app
+    texts:
+      name: Texts
+      icon: mdi:translate
+      collapsed: true
+      input:
+        title:
+          name: Title
+          default: Nilan alarm
+          selector:
+            text:
+        reset_button:
+          name: Label of the button
+          default: Reset alarm
+          selector:
+            text:
+        more_alarms:
+          name: Number of further alarms
+          description: Follows the alarm text when more than one alarm is active.
+          default: further alarms
+          selector:
+            text:
+        cleared:
+          name: Alarm is gone
+          default: The alarm is gone.
+          selector:
+            text:
+        still_active:
+          name: Alarm still active after the reset
+          default: The alarm is still active after the reset. Check the unit.
+          selector:
+            text:
+
+mode: restart
+
+variables:
+  alarm_sensor: !input alarm_sensor
+  reset_select: !input reset_select
+  phones: !input phones
+  title: !input title
+  reset_button: !input reset_button
+  more_alarms: !input more_alarms
+  cleared: !input cleared
+  still_active: !input still_active
+  tag: "nilan_alarm_{{ alarm_sensor | replace('.', '_') }}"
+
+trigger_variables:
+  alarm_entity: !input alarm_sensor
+
+triggers:
+  # "codes" changes with every alarm that comes or goes, the state only with the first one.
+  - trigger: state
+    id: alarm
+    entity_id: !input alarm_sensor
+    attribute: codes
+  - trigger: event
+    id: reset
+    event_type: mobile_app_notification_action
+    event_data:
+      action: "NILAN_RESET_{{ alarm_entity | replace('.', '_') }}"
+
+actions:
+  - choose:
+      - alias: Button pressed
+        conditions:
+          - condition: trigger
+            id: reset
+        sequence:
+          - variables:
+              options: "{{ state_attr(reset_select, 'options') or [] }}"
+          - condition: template
+            value_template: "{{ options | count > 0 }}"
+          - action: select.select_option
+            target:
+              entity_id: !input reset_select
+            data:
+              # "255" (all alarms) is offered only when more than one alarm is active.
+              option: "{{ '255' if '255' in options else options[0] }}"
+          # When the alarm goes, the first trigger restarts this automation and reports it.
+          - delay:
+              minutes: 2
+          - repeat:
+              for_each: "{{ phones }}"
+              sequence:
+                - action: "notify.mobile_app_{{ device_attr(repeat.item, 'name') | slugify }}"
+                  continue_on_error: true
+                  data:
+                    title: "{{ title }}"
+                    message: "{{ still_active }}"
+                    data:
+                      tag: "{{ tag }}"
+      - alias: Alarm active
+        conditions:
+          - condition: template
+            value_template: "{{ state_attr(alarm_sensor, 'codes') | default([], true) | count > 0 }}"
+        sequence:
+          - variables:
+              further: "{{ state_attr(alarm_sensor, 'codes') | count - 1 }}"
+              message: >-
+                {{ state_translated(alarm_sensor) }}{{ ' (+ ' ~ further ~ ' ' ~ more_alarms ~ ')' if further > 0 }}
+          - repeat:
+              for_each: "{{ phones }}"
+              sequence:
+                - action: "notify.mobile_app_{{ device_attr(repeat.item, 'name') | slugify }}"
+                  # One phone that is gone must not keep the others from being told.
+                  continue_on_error: true
+                  data:
+                    title: "{{ title }}"
+                    message: "{{ message }}"
+                    data:
+                      tag: "{{ tag }}"
+                      actions:
+                        - action: "NILAN_RESET_{{ alarm_sensor | replace('.', '_') }}"
+                          title: "{{ reset_button }}"
+      - alias: Alarm gone
+        conditions:
+          # Not after a lost connection, where the former attribute is missing.
+          - condition: template
+            value_template: >-
+              {{ trigger.from_state is not none and trigger.to_state is not none
+                 and trigger.from_state.attributes.get('codes', []) | count > 0
+                 and trigger.to_state.attributes.get('codes') == [] }}
+        sequence:
+          - repeat:
+              for_each: "{{ phones }}"
+              sequence:
+                - action: "notify.mobile_app_{{ device_attr(repeat.item, 'name') | slugify }}"
+                  continue_on_error: true
+                  data:
+                    title: "{{ title }}"
+                    message: "{{ cleared }}"
+                    data:
+                      tag: "{{ tag }}"

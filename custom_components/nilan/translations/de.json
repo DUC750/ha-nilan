@@ -227,34 +227,34 @@
         "name": "Maximale Zulufttemperatur im Winter"
       },
       "room_temperature_neutral_zone": {
-        "name": "Neutrale Raumtemperaturzone"
+        "name": "Offset externe Wärmeversorgung"
       },
       "change_to_summer_state_setpoint": {
         "name": "Sollwert für wechsel in Sommer Status"
       },
       "supply_fan_power_at_level_1": {
-        "name": "Lüfterleistung auf Stufe 1 stellen"
+        "name": "Zuluftleistung auf Stufe 1"
       },
       "supply_fan_power_at_level_2": {
-        "name": "Lüfterleistung auf Stufe 2 stellen"
+        "name": "Zuluftleistung auf Stufe 2"
       },
       "supply_fan_power_at_level_3": {
-        "name": "Lüfterleistung auf Stufe 3 stellen"
+        "name": "Zuluftleistung auf Stufe 3"
       },
       "supply_fan_power_at_level_4": {
-        "name": "Lüfterleistung auf Stufe 4 stellen"
+        "name": "Zuluftleistung auf Stufe 4"
       },
       "return_fan_power_at_level_1": {
-        "name": "Lüfterleistung auf Stufe 1 zurückstellen"
+        "name": "Abluftleistung auf Stufe 1"
       },
       "return_fan_power_at_level_2": {
-        "name": "Lüfterleistung auf Stufe 2 zurückstellen"
+        "name": "Abluftleistung auf Stufe 2"
       },
       "return_fan_power_at_level_3": {
-        "name": "Lüfterleistung auf Stufe 3 zurückstellen"
+        "name": "Abluftleistung auf Stufe 3"
       },
       "return_fan_power_at_level_4": {
-        "name": "Lüfterleistung auf Stufe 4 zurückstellen"
+        "name": "Abluftleistung auf Stufe 4"
       },
       "fan_start_up_delay": {
         "name": "Lüfter-Startverzögerung"
@@ -557,13 +557,13 @@
         "name": "Rücklufttemperatur (T3)"
       },
       "waste_air_temperature_t4": {
-        "name": "Ablufttemperatur (T4)"
+        "name": "Fortlufttemperatur (T4)"
       },
       "condenser_temperature_t5": {
         "name": "Kondensatortemperatur (T5)"
       },
       "waste_air_temperature_t6": {
-        "name": "Ablufttemperatur (T6)"
+        "name": "Verdampfer-/Fortlufttemperatur (T6)"
       },
       "supply_air_temperature_t7": {
         "name": "Zulufttemperatur (T7)"
@@ -635,6 +635,79 @@
       },
       "time_in_control_state": {
         "name": "Zeit im Steuerzustand"
+      },
+      "active_alarm": {
+        "name": "Aktiver Alarm",
+        "state": {
+          "0": "Kein Alarm",
+          "1": "E01 Hardware Fehler",
+          "2": "E02 Alarm Zeitüberschreitung",
+          "3": "E03 Feuer Alarm aktiviert",
+          "4": "E04 Druckschalter",
+          "5": "E05 Wartungstür geöffnet",
+          "6": "E06 Fehler beim Abtauen",
+          "7": "E07 Frost Thermostat",
+          "8": "E08 Frost Thermostat",
+          "9": "E09 Übertemperatur im Boiler",
+          "10": "E10 Übertemperatur bei elektrischem Nachheizregister",
+          "11": "E11 Niedriger Fluss über das elektrische Nachheizregister",
+          "12": "E12 Thermoschalter des Lüftungsmotors",
+          "13": "E13 Elektrischer Warmwasserbereiter überhitzt",
+          "14": "E14 Sensor defekt",
+          "15": "E15 Raum Temperatur zu niedrig",
+          "16": "E16 Software Fehler",
+          "17": "E17 Überwachungs Warnung",
+          "18": "E18 Inhalte der Datenbank geändert",
+          "19": "E19 Luftfilter wechseln",
+          "20": "E20 Fehler bei der Legionellenbehandlung",
+          "21": "E21 Prüfe Datum und Uhrzeit",
+          "22": "E22 Fehler in der Lufttemperatur",
+          "23": "E23 Fehler bei der Warmwassertemperatur",
+          "24": "E24 Fehler bei der Zentralheizungstemperatur",
+          "25": "E25 Fehler beim Kommunikationsmodem",
+          "26": "E26 Fehler beim Kommunikationsnetzwerk",
+          "27": "E27 Fehler im Temperatursensor",
+          "28": "E28 Fehler im Temperatursensor",
+          "29": "E29 Fehler im Temperatursensor",
+          "30": "E30 Fehler im Temperatursensor",
+          "31": "E31 Fehler im Temperatursensor",
+          "32": "E32 Fehler im Temperatursensor",
+          "33": "E33 Fehler im Temperatursensor",
+          "34": "E34 Fehler im Temperatursensor",
+          "35": "E35 Fehler im Temperatursensor",
+          "36": "E36 Fehler im Temperatursensor",
+          "37": "E37 Fehler im Temperatursensor",
+          "38": "E38 Fehler im Temperatursensor",
+          "39": "E39 Fehler im Temperatursensor",
+          "40": "E40 Fehler im Temperatursensor",
+          "41": "E41 Fehler im Temperatursensor",
+          "42": "E42 Fehler im Temperatursensor",
+          "43": "E43 Fehler im Temperatursensor",
+          "44": "E44 Fehler im Temperatursensor",
+          "45": "E45 Fehler im Temperatursensor",
+          "46": "E46 Fehler im Temperatursensor",
+          "47": "E47 Fehler im Temperatursensor",
+          "48": "E48 Fehler im Temperatursensor",
+          "49": "E49 Fehler im Temperatursensor",
+          "50": "E50 Fehler im Temperatursensor",
+          "51": "E51 Fehler im Temperatursensor",
+          "52": "E52 Fehler im Temperatursensor",
+          "53": "E53 Fehler im Temperatursensor",
+          "54": "E54 Fehler im Temperatursensor",
+          "55": "E55 Fehler im Temperatursensor",
+          "56": "E56 Fehler im Temperatursensor",
+          "57": "E57 Fehler im Temperatursensor",
+          "58": "E58 Fehler im Temperatursensor",
+          "70": "E70 Anoden Fehler",
+          "71": "E71 Fehler beim Enteisen des Wärmetauschers",
+          "72": "E72 Ungewöhnlich niedrige Verdampfertemperatur",
+          "90": "E90 Slave IO",
+          "91": "E91 Optionsmodul fehlt",
+          "92": "E92 Backup Fehler",
+          "95": "E95 Software Update zurückgewiesen",
+          "96": "E96 Selbsttest-Dämpferfehler",
+          "102": "E102 Manueller Betrieb"
+        }
       },
       "alarms_active": {
         "name": "Aktive Alarme"

@@ -1,0 +1,85 @@
+blueprint:
+  name: Nilan - After-heater only with supply air
+  description: >-
+    Switches an external after-heater in the supply air duct off as soon as the supply air fan
+    stops, runs below the minimum speed or its value is missing. Also switches it off again when
+    something turns it on while there is no supply air. It never switches the heater on.
+
+
+    This does not replace the overheating protection of the heater: Home Assistant can be down, and
+    the integration notices a stopped fan or a lost connection up to a minute late. An electric
+    heater in a duct needs its own safety thermostat.
+  domain: automation
+  author: DUC750
+  source_url: https://github.com/DUC750/ha-nilan/blob/main/blueprints/automation/nilan/after_heater_interlock.yaml
+  homeassistant:
+    min_version: "2026.11.0"
+  input:
+    fan_speed:
+      name: Supply air fan speed
+      description: The "Supply Fan Speed" sensor of the Nilan integration, in percent.
+      selector:
+        entity:
+          filter:
+            - integration: nilan
+              domain: sensor
+    heater:
+      name: After-heater
+      description: The switch that supplies the external after-heater.
+      selector:
+        entity:
+          filter:
+            - domain:
+                - switch
+                - input_boolean
+    minimum_speed:
+      name: Minimum fan speed
+      description: Below this speed the heater stays off.
+      default: 20
+      selector:
+        number:
+          min: 1
+          max: 100
+          unit_of_measurement: "%"
+    when_switched_off:
+      name: Afterwards
+      description: Actions to run after the heater was switched off, for example a notification.
+      default: []
+      selector:
+        action:
+
+mode: single
+max_exceeded: silent
+
+variables:
+  fan_speed: !input fan_speed
+  heater: !input heater
+  minimum_speed: !input minimum_speed
+
+triggers:
+  - trigger: state
+    entity_id: !input fan_speed
+    to:
+  - trigger: state
+    entity_id: !input heater
+    to: "on"
+  - trigger: homeassistant
+    event: start
+  # Covers a value that never changes again, and a switch that did not follow the command.
+  - trigger: time_pattern
+    minutes: "/5"
+
+conditions:
+  - condition: state
+    entity_id: !input heater
+    state: "on"
+  # float(0): unavailable and unknown count as "no supply air".
+  - condition: template
+    value_template: "{{ states(fan_speed) | float(0) < minimum_speed }}"
+
+actions:
+  - action: homeassistant.turn_off
+    target:
+      entity_id: !input heater
+  - choose: []
+    default: !input when_switched_off

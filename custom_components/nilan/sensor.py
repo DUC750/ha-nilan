@@ -12,8 +12,8 @@ from homeassistant.components.sensor import (
     SensorStateClass,
 )
 from homeassistant.const import (
-    CONCENTRATION_PARTS_PER_MILLION,
     PERCENTAGE,
+    UnitOfRatio,
     UnitOfTemperature,
     UnitOfTime,
 )
@@ -228,7 +228,7 @@ ATTRIBUTE_TO_SENSORS = {
     "get_co2_sensor_value": [
         Map(
             "co2_sensor",
-            CONCENTRATION_PARTS_PER_MILLION,
+            UnitOfRatio.PARTS_PER_MILLION,
             SensorDeviceClass.CO2,
             SensorStateClass.MEASUREMENT,
             None,
@@ -603,6 +603,8 @@ async def async_setup_entry(HomeAssistant, config_entry, async_add_entities):
                     for m in maps
                 ]
             )
+        elif attribute == "active_alarm":
+            sensors.append(NilanCTS602AlarmSensor(device))
     async_add_entities(sensors, update_before_add=True)
 
 
@@ -639,3 +641,37 @@ class NilanCTS602Sensor(SensorEntity, NilanEntity):
     async def async_read_state(self) -> None:
         """Fetch new state data for the sensor."""
         self._attr_native_value = await getattr(self._device, self._attribute)()
+
+
+class NilanCTS602AlarmSensor(SensorEntity, NilanEntity):
+    """The first active alarm; the state translation shows its text.
+
+    Not an enum: a code without a text (newer firmware, other models) is shown as its
+    number instead of failing the state write.
+    """
+
+    _attr_has_entity_name = True
+    _attr_translation_key = "active_alarm"
+    _attr_unique_id = "active_alarm"
+
+    async def async_read_state(self) -> None:
+        """Read the three alarm slots of the controller."""
+        slots = [
+            await self._device.get_alarm_1_code(),
+            await self._device.get_alarm_2_code(),
+            await self._device.get_alarm_3_code(),
+        ]
+        if None in slots:
+            self._attr_native_value = None
+            self._attr_extra_state_attributes = {}
+            return
+        codes = [code for code in slots if code != 0]
+        self._attr_native_value = str(codes[0]) if codes else "0"
+        self._attr_extra_state_attributes = {"codes": codes}
+
+    @property
+    def icon(self) -> str:
+        """Return an icon."""
+        if self._attr_native_value in (None, "0"):
+            return "mdi:alert-circle-outline"
+        return "mdi:alert-circle"

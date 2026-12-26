@@ -80,3 +80,20 @@ async def test_all_getters_cost_few_requests_after_the_first_round(device) -> No
     assert device.cache.requests == before, "decoding after a refresh needs no I/O"
     assert requests_per_refresh == planned
     assert requests_per_refresh < len(getters) / 4
+
+
+@pytest.mark.parametrize("degrees, raw", [(-1, 0xFF9C), (-5, 0xFE0C), (0, 0), (5, 500)])
+async def test_external_heating_offset_takes_negative_values(device, degrees, raw) -> None:
+    """Register 1800 ranges from -5 to 5 K (factory setting -1), stored signed."""
+    await device.set_external_heating_offset(degrees)
+    assert device.unit.holding[H.central_heat_heat_extern] == raw
+    await device.cache.async_refresh()
+    assert await device.get_external_heating_offset() == degrees
+
+
+@pytest.mark.parametrize("degrees", [-6, 6])
+async def test_external_heating_offset_rejects_values_out_of_range(device, degrees) -> None:
+    """Values the controller's own menu does not offer are not written."""
+    device.unit.holding[H.central_heat_heat_extern] = 0xFF9C
+    await device.set_external_heating_offset(degrees)
+    assert device.unit.holding[H.central_heat_heat_extern] == 0xFF9C
