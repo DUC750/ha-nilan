@@ -12,12 +12,6 @@ from tests.baseline import BASELINE_HOLDING, BASELINE_INPUT
 
 
 @pytest.fixture(autouse=True)
-def auto_enable_custom_integrations(enable_custom_integrations) -> Iterator[None]:
-    """Load custom_components/ in every test."""
-    yield
-
-
-@pytest.fixture(autouse=True)
 def no_retry_pauses() -> Iterator[None]:
     """Raise link failures at once instead of waiting up to 30 s of real time.
 

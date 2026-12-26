@@ -7,7 +7,7 @@ from unittest.mock import patch
 
 from modbus_connection import ModbusSerialParams, ModbusTcpParams
 from modbus_connection.exceptions import ModbusConnectionError, ModbusTimeoutError
-from pytest_homeassistant_custom_component.common import (
+from pytest_homeassistant.common import (
     MockConfigEntry,
     async_fire_time_changed,
 )
