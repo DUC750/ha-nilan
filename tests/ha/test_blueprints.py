@@ -2,12 +2,15 @@
 
 from __future__ import annotations
 
+import asyncio
+from datetime import timedelta
 from pathlib import Path
 from unittest.mock import patch
 
 import pytest
 from pytest_homeassistant.common import (
     MockConfigEntry,
+    async_fire_time_changed,
     async_mock_service,
 )
 
@@ -16,7 +19,7 @@ from homeassistant.components.blueprint import models
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import device_registry as dr
 from homeassistant.setup import async_setup_component
-from homeassistant.util import yaml as yaml_util
+from homeassistant.util import dt as dt_util, yaml as yaml_util
 
 BLUEPRINTS = Path(__file__).resolve().parents[2] / "blueprints" / "automation"
 ALARM = "sensor.nilan_active_alarm"
@@ -48,6 +51,19 @@ async def _automation(hass: HomeAssistant, path: str, inputs: dict) -> None:
     assert len(hass.states.async_entity_ids("automation")) == 1
     state = hass.states.get(hass.states.async_entity_ids("automation")[0])
     assert state.state == "on", "the blueprint does not validate"
+
+
+async def _press_reset(hass: HomeAssistant, resets: list) -> None:
+    """Press the button; returns while the automation waits for the alarm to go.
+
+    async_block_till_done would sit out that wait of two minutes.
+    """
+    hass.bus.async_fire("mobile_app_notification_action", {"action": ACTION})
+    async with asyncio.timeout(5):
+        while not resets:
+            await asyncio.sleep(0)
+    for _ in range(10):
+        await asyncio.sleep(0)
 
 
 @pytest.fixture
@@ -91,20 +107,34 @@ async def test_alarm_is_reported_and_reset(hass: HomeAssistant, phone) -> None:
     assert "(+ 1 further alarms)" in phone[1].data["message"]
 
     hass.bus.async_fire("mobile_app_notification_action", {"action": "SOMETHING_ELSE"})
-    await hass.async_block_till_done(wait_background_tasks=False)
+    await hass.async_block_till_done()
     assert resets == []
-    hass.bus.async_fire("mobile_app_notification_action", {"action": ACTION})
-    for _ in range(20):
-        if resets:
-            break
-        await hass.async_block_till_done()
-    assert [call.data["option"] for call in resets] == ["255"]
+    await _press_reset(hass, resets)
+    assert [str(call.data["option"]) for call in resets] == ["255"]
 
     hass.states.async_set(ALARM, "0", {"codes": []})
     await hass.async_block_till_done()
     assert len(phone) == 3
     assert phone[2].data["message"] == "The alarm is gone."
     assert len({call.data["data"]["tag"] for call in phone}) == 1
+
+
+async def test_alarm_that_stays_after_the_reset_is_reported(
+    hass: HomeAssistant, phone
+) -> None:
+    """Two minutes after a reset without effect, the phone is told."""
+    resets = async_mock_service(hass, "select", "select_option")
+    hass.states.async_set(RESET, "unknown", {"options": ["4"]})
+    hass.states.async_set(ALARM, "4", {"codes": [4]})
+    await hass.async_block_till_done()
+    await _press_reset(hass, resets)
+    assert [str(call.data["option"]) for call in resets] == ["4"]
+    assert len(phone) == 1
+
+    async_fire_time_changed(hass, dt_util.utcnow() + timedelta(seconds=121))
+    await hass.async_block_till_done()
+    assert len(phone) == 2
+    assert "still active" in phone[1].data["message"]
 
 
 async def test_lost_connection_is_not_an_alarm(hass: HomeAssistant, phone) -> None:
