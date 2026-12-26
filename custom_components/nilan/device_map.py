@@ -346,6 +346,12 @@ CTS602_ENTITY_MAP = {
         "min_hps_bus_version": 1,
         "supported_devices": ("all",),
     },
+    "active_alarm": {
+        "entity_type": "sensor",
+        "min_bus_version": 4,
+        "min_hps_bus_version": 1,
+        "supported_devices": ("all",),
+    },
     "alarm_reset": {
         "entity_type": "select",
         "min_bus_version": 4,

@@ -8,8 +8,8 @@ from collections import namedtuple
 
 from homeassistant.components.number import NumberEntity, NumberMode
 from homeassistant.const import (
-    CONCENTRATION_PARTS_PER_MILLION,
     PERCENTAGE,
+    UnitOfRatio,
     UnitOfTemperature,
     UnitOfTime,
 )
@@ -154,12 +154,14 @@ ATTRIBUTE_TO_NUMBERS = {
         )
     ],
     "get_external_heating_offset": [
+        # Register 1800, not the neutral zone (4011) its key names. The key is the
+        # unique_id, so it stays; only the displayed name is corrected.
         Map(
             "room_temperature_neutral_zone",
             "set_external_heating_offset",
             EntityCategory.CONFIG,
-            0,
-            10,
+            -5,
+            5,
             1,
             NumberMode.BOX,
             UnitOfTemperature.CELSIUS,
@@ -409,7 +411,7 @@ ATTRIBUTE_TO_NUMBERS = {
             750,
             1,
             NumberMode.SLIDER,
-            CONCENTRATION_PARTS_PER_MILLION,
+            UnitOfRatio.PARTS_PER_MILLION,
             "mdi:molecule-co2",
         )
     ],
@@ -422,7 +424,7 @@ ATTRIBUTE_TO_NUMBERS = {
             2500,
             1,
             NumberMode.SLIDER,
-            CONCENTRATION_PARTS_PER_MILLION,
+            UnitOfRatio.PARTS_PER_MILLION,
             "mdi:molecule-co2",
         )
     ],

@@ -54,6 +54,38 @@ directory even when another repository installed it, so:
 CTS602 device types as listed in `device_map.py` (Comfort, VP 18 series, Compact, COMBI,
 VENTEC, CompactP AIR/GEO and others). Tested on a VP 18comp (software 3.6.64, ModBus version 23).
 
+## Alarms
+
+| Entity | Content |
+| --- | --- |
+| *Active Alarm* | Text of the first active alarm, for example "E19 Change Air Filter". The raw state is the code (`0` = no alarm), the attribute `codes` lists all active alarms (the controller reports up to three). In templates, `state_translated()` returns the text. |
+| *Alarms Active* | Number of active alarms. |
+| *Reset Alarm* | Offers the active codes, and "All Alarms" when there is more than one. Selecting one writes the reset to the unit. |
+
+The AIR/GEO heat pump has its own alarm count and reset; its alarms are not part of
+*Active Alarm*.
+
+## Temperature sensors
+
+Which sensors exist depends on the model. Two of them are easy to misread:
+
+- **T6** sits at the evaporator and measures the air leaving the house. While the compressor runs
+  it is far colder than the air extracted from the rooms (T10). That is not a fault.
+- **T5** sits at the condenser of the supply air. On units with a hot water tank it does not show
+  the temperature at which the tank is heated.
+
+*External Heating Offset* (register 1800, -5 to 5 °C, factory setting -1) decides at which distance
+from the room setpoint an external heating system is released. Up to 2.0.2 it was named "Room
+Temperature Neutral Zone" and accepted only 0 to 10. Its `unique_id` still carries the old name,
+so existing entity IDs stay.
+
+## Blueprints
+
+| Blueprint | What it does | |
+| --- | --- | --- |
+| Report and reset alarms | Sends the alarm text to the Home Assistant app, with a button that resets the alarm | [Import](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FDUC750%2Fha-nilan%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fnilan%2Falarm_notification.yaml) |
+| After-heater only with supply air | Switches an external after-heater off when the supply air fan stops. Does not replace the heater's own overheating protection | [Import](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FDUC750%2Fha-nilan%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fnilan%2Fafter_heater_interlock.yaml) |
+
 ## Development
 
 ```bash

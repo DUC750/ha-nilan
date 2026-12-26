@@ -7,7 +7,7 @@ from unittest.mock import patch
 
 from modbus_connection import ModbusSerialParams, ModbusTcpParams
 from modbus_connection.exceptions import ModbusConnectionError, ModbusTimeoutError
-from pytest_homeassistant_custom_component.common import (
+from pytest_homeassistant.common import (
     MockConfigEntry,
     async_fire_time_changed,
 )
@@ -74,14 +74,14 @@ async def test_setup_creates_the_entities_with_their_unique_ids(
     # Live registry of the former integration (2026-11-19): 116 entries, of which 17
     # are stale_restored, i.e. not created by the former integration either
     # (heating relays 1-3, circulation pump, central heating numbers/selects/sensors,
-    # T8, T13, T14). The integration itself creates 99.
+    # T8, T13, T14). The integration itself created 99; active_alarm came with 2.1.0.
     expected = {
         "binary_sensor": 8,
         "button": 1,
         "climate": 1,
         "number": 36,
         "select": 21,
-        "sensor": 29,
+        "sensor": 30,
         "switch": 1,
         "water_heater": 2,
     }
