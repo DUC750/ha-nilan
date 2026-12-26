@@ -1,6 +1,7 @@
 # Home Assistant's own test package; pins the homeassistant release of the same number.
 # (pytest-homeassistant-custom-component stopped at 2026.10.4.)
-pytest-homeassistant==2026.12.3
+# bluetooth: its fixtures patch habluetooth, which otherwise arrives in another version.
+pytest-homeassistant[bluetooth]==2026.12.3
 # Requirements of the modbus integration this one depends on (HA 2026.12.3).
 pymodbus==3.13.1
 modbus-connection[tmodbus]==4.12.8
